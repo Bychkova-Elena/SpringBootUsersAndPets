@@ -105,7 +105,7 @@ public class UserControllerTest {
                 20
         );
 
-        UserDto createdUser = userService.createUser(user).getBody();
+        UserDto createdUser = userService.createUser(user);
 
         // when & then
         var jsonResponse = mockMvc.perform(get(

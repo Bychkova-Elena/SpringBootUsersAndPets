@@ -7,20 +7,24 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Component
 public class LocalStorage {
     private final Map<Long, UserDto> users = new HashMap<>();
-    private Long nextUserId = 1L;
+    private final AtomicLong nextUserId = new AtomicLong();
 
     private final Map<Long, PetDto> pets = new HashMap<>();
-    private Long nextPetId = 1L;
+    private final AtomicLong nextPetId = new AtomicLong();
 
     public UserDto addUserToUsersList(UserDto user) {
-        UserDto newUser = new UserDto(nextUserId, user.getName(), user.getEmail(), user.getAge());
+        UserDto newUser = new UserDto(
+                nextUserId.incrementAndGet(),
+                user.getName(),
+                user.getEmail(),
+                user.getAge()
+        );
         users.put(newUser.getId(), newUser);
-        nextUserId++;
 
         return newUser;
     }
@@ -38,9 +42,12 @@ public class LocalStorage {
     }
 
     public PetDto addPetToPetsList(PetDto pet) {
-        PetDto newPet = new PetDto(nextPetId, pet.getName(), pet.getUserId());
+        PetDto newPet = new PetDto(
+                nextPetId.incrementAndGet(),
+                pet.getName(),
+                pet.getUserId()
+        );
         pets.put(newPet.getId(), newPet);
-        nextPetId++;
 
         return newPet;
     }

@@ -43,7 +43,7 @@ public class PetControllerTest {
                 25
         ));
 
-        var pet = new PetDto(null, "Vasya", Objects.requireNonNull(user.getBody()).getId());
+        var pet = new PetDto(null, "Vasya", Objects.requireNonNull(user).getId());
         String newPetDto = objectMapper.writeValueAsString(pet);
 
         // when & then
@@ -62,9 +62,9 @@ public class PetControllerTest {
         Assertions.assertNotNull(petDtoResponse.getId());
         Assertions.assertDoesNotThrow(() -> petService.findPetById(petDtoResponse.getId()));
 
-        var userWithPet = userService.findUserById(user.getBody().getId());
-        Assertions.assertEquals(1, Objects.requireNonNull(userWithPet.getBody()).getPets().size());
-        Assertions.assertEquals(petDtoResponse.getId(), userWithPet.getBody().getPets().getFirst().getId());
+        var userWithPet = userService.findUserById(user.getId());
+        Assertions.assertEquals(1, Objects.requireNonNull(userWithPet).getPets().size());
+        Assertions.assertEquals(petDtoResponse.getId(), userWithPet.getPets().getFirst().getId());
     }
 
     @Test
@@ -77,7 +77,7 @@ public class PetControllerTest {
                 25
         ));
 
-        var pet = new PetDto(null, "", Objects.requireNonNull(user.getBody()).getId());
+        var pet = new PetDto(null, "", Objects.requireNonNull(user).getId());
         String newPetDto = objectMapper.writeValueAsString(pet);
 
         // when & then
@@ -121,13 +121,13 @@ public class PetControllerTest {
                 "Pavel",
                 "mail@mail.ru",
                 25
-        )).getBody();
+        ));
 
         var pet = petService.createPet(new PetDto(
                 null,
                 "Vasya",
                 Objects.requireNonNull(user).getId()
-        )).getBody();
+        ));
 
         // when & then
         mockMvc.perform(delete("/api/pets/{id}", Objects.requireNonNull(pet).getId()))

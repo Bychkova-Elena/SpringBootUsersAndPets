@@ -4,8 +4,6 @@ import bychkova.springBoot.usersAndPets.exception.NotFoundException;
 import bychkova.springBoot.usersAndPets.model.UpdateUserDto;
 import bychkova.springBoot.usersAndPets.model.UserDto;
 import bychkova.springBoot.usersAndPets.storage.LocalStorage;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,13 +14,12 @@ public class UserService {
         this.storage = storage;
     }
 
-    public ResponseEntity<UserDto> createUser(UserDto user) {
-        UserDto createdUser = storage.addUserToUsersList(user);
+    public UserDto createUser(UserDto user) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
+        return storage.addUserToUsersList(user);
     }
 
-    public ResponseEntity<UserDto> updateUser(Long id, UpdateUserDto user) {
+    public UserDto updateUser(Long id, UpdateUserDto user) {
         UserDto updatedUser = storage.getUserById(id);
 
         if (updatedUser == null) {
@@ -34,10 +31,10 @@ public class UserService {
         updatedUser.setAge(user.getAge());
 
         storage.putUserToUsersList(id, updatedUser);
-        return ResponseEntity.ok(updatedUser);
+        return updatedUser;
     }
 
-    public ResponseEntity<Void> deleteUser(Long id) {
+    public void deleteUser(Long id) {
         UserDto user = storage.getUserById(id);
 
         if (user == null) {
@@ -45,16 +42,15 @@ public class UserService {
         }
 
         storage.removeUserFromUsersList(id);
-        return ResponseEntity.noContent().build();
     }
 
-    public ResponseEntity<UserDto> findUserById(Long id) {
+    public UserDto findUserById(Long id) {
         UserDto user = storage.getUserById(id);
 
         if (user == null) {
             throw new NotFoundException("User with id " + id + " not found");
         }
 
-        return ResponseEntity.ok(user);
+        return user;
     }
 }

@@ -5,8 +5,6 @@ import bychkova.springBoot.usersAndPets.model.PetDto;
 import bychkova.springBoot.usersAndPets.model.UpdatePetDto;
 import bychkova.springBoot.usersAndPets.model.UserDto;
 import bychkova.springBoot.usersAndPets.storage.LocalStorage;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,7 +15,7 @@ public class PetService {
         this.storage = storage;
     }
 
-    public ResponseEntity<PetDto> createPet(PetDto pet) {
+    public PetDto createPet(PetDto pet) {
         Long userId = pet.getUserId();
         UserDto user = storage.getUserById(userId);
 
@@ -28,12 +26,10 @@ public class PetService {
         PetDto createdPet = storage.addPetToPetsList(pet);
         storage.addPetToUsersPetList(createdPet);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(createdPet);
+        return createdPet;
     }
 
-    public ResponseEntity<PetDto> updatePet(Long id, UpdatePetDto pet) {
+    public PetDto updatePet(Long id, UpdatePetDto pet) {
         PetDto updatedPet = storage.getPetById(id);
 
         if (updatedPet == null) {
@@ -42,10 +38,10 @@ public class PetService {
 
         updatedPet.setName(pet.getName());
         storage.putPetToUsersPetListAndToPetsList(id, updatedPet);
-        return ResponseEntity.ok(updatedPet);
+        return updatedPet;
     }
 
-    public ResponseEntity<Void> deletePet(Long id) {
+    public void deletePet(Long id) {
         PetDto pet = storage.getPetById(id);
 
         if (pet == null) {
@@ -54,17 +50,15 @@ public class PetService {
 
         storage.removePetFromPetsList(id);
         storage.removePetFromUsersPetList(pet);
-
-        return ResponseEntity.noContent().build();
     }
 
-    public ResponseEntity<PetDto> findPetById(Long id) {
+    public PetDto findPetById(Long id) {
         PetDto pet = storage.getPetById(id);
 
         if (pet == null) {
             throw new NotFoundException("Pet with id " + id + " not found");
         }
 
-        return ResponseEntity.ok(pet);
+        return pet;
     }
 }
